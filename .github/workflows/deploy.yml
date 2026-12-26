@@ -1,0 +1,19 @@
+name: Deploy Image
+on:
+  push:
+    branches: [ main ]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+    - uses: actions/checkout@v2
+    - name: Build the Docker image
+      shell: pwsh
+      run: docker build . --file Dockerfile --tag "ghcr.io/$("${{github.repository}}".ToLower()):latest"
+    - name: Login
+      run: echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{github.actor}} --password-stdin
+    - name: Publish the Docker image
+      shell: pwsh
+      run: docker push "ghcr.io/$("${{github.repository}}".ToLower()):latest"
